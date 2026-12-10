@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ask the Beacon Bike Library handbook and inspect the evidence behind every answer.">
+  <title>Fieldnotes RAG | Retrieval workbench</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="wordmark" href="/">Fieldnotes<span> RAG</span></a>
+      <nav aria-label="Workbench">
+        <button class="nav-tab" id="show-ask" aria-controls="ask-view" aria-pressed="true">Ask</button>
+        <button class="nav-tab" id="show-eval" aria-controls="eval-view" aria-pressed="false">Benchmark</button>
+        <a href="/docs">API docs <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" aria-labelledby="title">
+      <div>
+        <p class="eyebrow">Beacon Bike Library</p>
+        <h1 id="title">Ask the handbook.</h1>
+        <p class="intro">Find answers about bike loans, branches, and repairs. Open the source passages to see where each answer came from.</p>
+      </div>
+      <div class="hero-note" id="corpus-summary" aria-live="polite">Loading handbook…</div>
+    </section>
+
+    <section class="workspace" id="ask-view" aria-label="Ask the handbook">
+      <div class="work-column">
+        <form id="ask-form" class="card composer">
+          <label class="section-title" for="question">Your question</label>
+          <textarea id="question" name="question" rows="3" maxlength="500" required placeholder="What would you like to know?"></textarea>
+          <div class="form-actions">
+            <div class="options">
+              <label for="method">Retrieval
+                <select id="method" name="method">
+                  <option value="bm25">BM25</option>
+                  <option value="overlap">Keyword overlap</option>
+                </select>
+              </label>
+              <label for="mode">Answer mode
+                <select id="mode" name="mode" aria-describedby="model-note">
+                  <option value="excerpt">Source excerpt</option>
+                  <option value="llm" disabled>LLM answer</option>
+                </select>
+              </label>
+            </div>
+            <button class="primary" id="submit" type="submit">Ask question <span aria-hidden="true">→</span></button>
+          </div>
+          <p class="note" id="model-note">Source excerpt works without a model.</p>
+        </form>
+
+        <article class="card result" id="result" aria-labelledby="answer-title" hidden>
+          <div class="result-header">
+            <h2 id="answer-title">Answer</h2>
+            <span class="note" id="result-meta"></span>
+          </div>
+          <p id="answer" class="answer" role="status"></p>
+          <div id="citations" class="sources"></div>
+          <details id="trace" class="trace" hidden>
+            <summary>Inspect retrieval</summary>
+            <div id="trace-rows" class="trace-rows"></div>
+          </details>
+        </article>
+      </div>
+
+      <aside class="sidebar" aria-label="Example questions and handbook">
+        <section class="card sidebar-card">
+          <h2>Try a question</h2>
+          <div class="examples">
+            <button type="button">Can I renew my bike if someone is on the waitlist?</button>
+            <button type="button">Where do I return my bike after the desk is closed?</button>
+            <button type="button">Can I pay my membership with cryptocurrency?</button>
+          </div>
+        </section>
+        <section class="card sidebar-card">
+          <h2>Handbook sources</h2>
+          <div id="library" class="library"></div>
+          <p class="note">Fictional policies for this demo.</p>
+        </section>
+      </aside>
+    </section>
+
+    <section class="card evaluation" id="eval-view" aria-labelledby="eval-title" hidden>
+      <div class="eval-intro">
+        <h2 id="eval-title">Retrieval benchmark</h2>
+        <p id="eval-note" class="note" role="status">Loading benchmark…</p>
+      </div>
+      <div id="metrics" class="metrics"></div>
+      <div class="cases-header">
+        <h3>Questions and results</h3>
+        <label><input type="checkbox" id="misses"> Show missed cases only</label>
+      </div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Benchmark cases">
+        <table>
+          <thead><tr><th scope="col">Question and expected source</th><th scope="col">Keyword overlap</th><th scope="col">BM25</th></tr></thead>
+          <tbody id="eval-cases"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
