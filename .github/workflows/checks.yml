@@ -21,4 +21,7 @@ jobs:
       - run: docker build --tag fieldnotes-rag .
       - run: |
           docker run -d --name fieldnotes-rag -p 127.0.0.1:8000:8000 fieldnotes-rag
-          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/health
+          if ! curl --fail --silent --show-error --max-time 3 --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:8000/health; then
+            docker logs fieldnotes-rag
+            exit 1
+          fi
